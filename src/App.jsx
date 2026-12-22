@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -5,6 +6,7 @@ import { WishlistProvider } from './context/WishlistContext';
 import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
+import { StoreProvider } from './context/StoreContext';
 import Header from './components/Header';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -21,12 +23,13 @@ import About from './pages/About';
 import Profile from './pages/Profile';
 import InfoPage from './pages/InfoPage';
 import NotFound from './pages/NotFound';
-import AdminLayout from './pages/admin/AdminLayout';
-import Dashboard from './pages/admin/Dashboard';
-import AdminProducts from './pages/admin/AdminProducts';
-import AdminOrders from './pages/admin/AdminOrders';
-import AdminCustomers from './pages/admin/AdminCustomers';
-import AdminStaff from './pages/admin/AdminStaff';
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
+const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
+const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
+const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
+const AdminCustomers = lazy(() => import('./pages/admin/AdminCustomers'));
+const AdminStaff = lazy(() => import('./pages/admin/AdminStaff'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 
 const ProfileRoute = () => {
   const { user } = useAuth();
@@ -36,7 +39,8 @@ const ProfileRoute = () => {
 function App() {
   return (
     <ThemeProvider>
-      <LanguageProvider>
+      <StoreProvider>
+        <LanguageProvider>
         <AuthProvider>
           <ToastProvider>
             <CartProvider>
@@ -72,12 +76,20 @@ function App() {
                         <Route path="/garantia" element={<InfoPage docType="garantia" />} />
                         
                         {/* Admin Routes */}
-                        <Route path="/admin" element={<AdminLayout />}>
+                        <Route
+                          path="/admin"
+                          element={
+                            <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center' }}>Carregando painel...</div>}>
+                              <AdminLayout />
+                            </Suspense>
+                          }
+                        >
                           <Route index element={<Dashboard />} />
                           <Route path="produtos" element={<AdminProducts />} />
                           <Route path="pedidos" element={<AdminOrders />} />
                           <Route path="clientes" element={<AdminCustomers />} />
                           <Route path="equipe" element={<AdminStaff />} />
+                          <Route path="personalizacao" element={<AdminSettings />} />
                         </Route>
                         
                         {/* Catch-all Route */}
@@ -91,8 +103,9 @@ function App() {
             </CartProvider>
      </ToastProvider>
     </AuthProvider>
-   </LanguageProvider>
-  </ThemeProvider>
+        </LanguageProvider>
+      </StoreProvider>
+    </ThemeProvider>
   );
 }
 

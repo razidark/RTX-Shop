@@ -1,11 +1,13 @@
 import { Link, Outlet, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, ShieldAlert } from 'lucide-react';
+import { useStore } from '../../context/StoreContext';
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, ShieldAlert, Settings } from 'lucide-react';
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const { t } = useLanguage();
+  const { storeSettings } = useStore();
 
   // Protect Admin Route
   if (!user || user.role !== 'ADMIN') {
@@ -18,7 +20,7 @@ export default function AdminLayout() {
       <aside className="glass-panel" style={{ width: '250px', padding: '2rem', display: 'flex', flexDirection: 'column', borderRight: '1px solid var(--border-color)', position: 'sticky', top: 0, height: '100vh' }}>
         <div style={{ marginBottom: '3rem' }}>
           <h2 style={{ fontSize: '1.5rem', color: 'var(--primary-color)' }}>{t('adminPanel')}</h2>
-          <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>RTX Shop</span>
+          <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{storeSettings.name}</span>
         </div>
 
         <nav style={{ display: 'flex', flexDirection: 'column', gap: '1rem', flex: 1 }}>
@@ -36,6 +38,9 @@ export default function AdminLayout() {
           </Link>
           <Link to="/admin/equipe" className="btn btn-outline" style={{ justifyContent: 'flex-start', border: 'none' }}>
             <ShieldAlert size={20} /> {t('adminStaff')}
+          </Link>
+          <Link to="/admin/personalizacao" className="btn btn-outline" style={{ justifyContent: 'flex-start', border: 'none' }}>
+            <Settings size={20} /> Personalização
           </Link>
         </nav>
 

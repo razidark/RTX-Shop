@@ -6,6 +6,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useStore } from '../context/StoreContext';
 import CategoryIcon from '../components/CategoryIcon';
 
 const PRODUCTS = {
@@ -34,8 +35,8 @@ const INITIAL_REVIEWS = [
     rating: 4,
     date: '2026-06-02',
     comment: {
-      pt: 'Produto de altíssima qualidade, entrega super rápida e embalagem muito bem protegida. Recomendo fortemente a RTX Shop.',
-      en: 'Top quality product, super fast delivery, and very well protected packaging. Highly recommend RTX Shop.'
+      pt: 'Produto de altíssima qualidade, entrega super rápida e embalagem muito bem protegida. Recomendo fortemente a {{storeName}}.',
+      en: 'Top quality product, super fast delivery, and very well protected packaging. Highly recommend {{storeName}}.'
     }
   }
 ];
@@ -49,6 +50,8 @@ export default function ProductDetails() {
   const { t, formatPrice, language } = useLanguage();
   const { user } = useAuth();
   const { addToast } = useToast();
+  const { storeSettings } = useStore();
+  const storeName = storeSettings.name || 'RTX Shop';
 
   // Reviews States
   const [reviews, setReviews] = useState(INITIAL_REVIEWS);
@@ -329,7 +332,7 @@ export default function ProductDetails() {
                   {renderStars(rev.rating)}
                 </div>
                 <p style={{ margin: 0, color: 'var(--text-muted)', lineHeight: '1.6', fontSize: '0.95rem' }}>
-                  {rev.comment[language] || rev.comment['pt']}
+                  {(rev.comment[language] || rev.comment['pt']).replace(/\{\{storeName\}\}/g, storeName)}
                 </p>
               </div>
             ))}

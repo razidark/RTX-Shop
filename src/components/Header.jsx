@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useStore } from '../context/StoreContext';
 import { Sun, Moon, Clock, Globe } from 'lucide-react';
 
 const TICKER_MESSAGES = [
@@ -21,6 +22,7 @@ const TICKER_MESSAGES = [
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
   const { language, setLanguage } = useLanguage();
+  const { storeSettings } = useStore();
   const [time, setTime] = useState(new Date());
   const [tickerIndex, setTickerIndex] = useState(0);
 
@@ -58,8 +60,8 @@ export default function Header() {
             <span className="live-clock">{formatDate()}</span>
           </div>
           <span className="separator desktop-only">|</span>
-          <span key={tickerIndex} className="ticker-text desktop-only ticker-fade" style={{ display: 'inline-block' }}>
-            {TICKER_MESSAGES[tickerIndex][language]}
+          <span key={storeSettings.announcementText ? 'custom' : tickerIndex} className="ticker-text desktop-only ticker-fade" style={{ display: 'inline-block' }}>
+            {storeSettings.announcementText || TICKER_MESSAGES[tickerIndex][language]}
           </span>
         </div>
 

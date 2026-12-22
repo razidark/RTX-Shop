@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useStore } from '../context/StoreContext';
 import GamerAvatar from './GamerAvatar';
 
 export default function Navbar() {
@@ -14,6 +15,7 @@ export default function Navbar() {
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const { t } = useLanguage();
+  const { storeSettings } = useStore();
   const navigate = useNavigate();
   const [suggestions, setSuggestions] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
@@ -61,8 +63,18 @@ export default function Navbar() {
     <nav className="navbar glass-panel">
       <div className="container navbar-container">
         <Link to="/" className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <img src="/favicon.png" alt="RTX Shop Logo" className="logo-img" style={{ borderRadius: 'var(--radius-sm)', objectFit: 'contain', border: '1px solid rgba(0, 255, 136, 0.25)', boxShadow: '0 0 10px rgba(0, 255, 136, 0.2)' }} />
-          <span><span className="logo-highlight">RTX</span> Shop</span>
+          <img
+            src={storeSettings.logoUrl || '/favicon.png'}
+            alt={`${storeSettings.name} Logo`}
+            className="logo-img"
+            style={{
+              borderRadius: 'var(--radius-sm)',
+              objectFit: 'contain',
+              border: '1px solid var(--border-glow)',
+              boxShadow: 'var(--shadow-glow)',
+            }}
+          />
+          <span><span className="logo-highlight">{storeSettings.name}</span></span>
         </Link>
         
         <span className="nav-divider desktop-only"></span>

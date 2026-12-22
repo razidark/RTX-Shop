@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
+import { useStore } from '../context/StoreContext';
 import { 
   Cpu, MonitorPlay, CircuitBoard, MemoryStick, HardDrive, Zap, 
   ShieldCheck, Truck, Lock, Box, Fan, Tv, Gamepad, Armchair, Gamepad2 
@@ -33,6 +34,7 @@ const CATEGORIES = [
 export default function Home() {
   const { t, language } = useLanguage();
   const { addToast } = useToast();
+  const { storeSettings } = useStore();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [featuredProducts, setFeaturedProducts] = useState(FEATURED_PRODUCTS);
@@ -104,14 +106,16 @@ export default function Home() {
         ></div>
         <div className="hero-glow"></div>
         <div className="container">
-          <h1 className="text-gradient glitch-text" data-text={t('homeHeroTitle')}>
-            {language === 'pt' ? (
+          <h1 className="text-gradient glitch-text" data-text={storeSettings.heroTitle || t('homeHeroTitle')}>
+            {storeSettings.heroTitle ? (
+              <span className="text-gradient-primary">{storeSettings.heroTitle}</span>
+            ) : language === 'pt' ? (
               <>O Futuro do seu<br/><span className="text-gradient-primary">Setup Gamer</span></>
             ) : (
               <>The Future of your<br/><span className="text-gradient-primary">Gaming Setup</span></>
             )}
           </h1>
-          <p>{t('homeHeroSubtitle')}</p>
+          <p>{storeSettings.heroSubtitle || t('homeHeroSubtitle')}</p>
           <div className="hero-actions">
             <Link to="/produtos" className="btn btn-primary btn-cyber">{t('homeVerCatalogo')}</Link>
             <Link to="/monte-seu-pc" className="btn btn-outline btn-cyber">{t('homeMontarPc')}</Link>

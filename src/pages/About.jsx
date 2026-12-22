@@ -1,6 +1,8 @@
 import { Cpu, Shield, Zap, Award } from 'lucide-react';
+import { useStore } from '../context/StoreContext';
 
 export default function About() {
+  const { storeSettings } = useStore();
   return (
     <div className="container animate-fade-in" style={{ padding: '4rem 1.5rem', maxWidth: '900px' }}>
       <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
@@ -9,12 +11,12 @@ export default function About() {
       </div>
 
       <div className="glass-panel" style={{ padding: '3rem', borderRadius: 'var(--radius-lg)', marginBottom: '4rem' }}>
-        <h2 style={{ color: 'var(--primary-color)', marginBottom: '1.5rem', fontSize: '2rem' }}>A RTX Shop</h2>
+        <h2 style={{ color: 'var(--primary-color)', marginBottom: '1.5rem', fontSize: '2rem' }}>A {storeSettings.name}</h2>
         <p style={{ marginBottom: '1.5rem', fontSize: '1.1rem', lineHeight: '1.8' }}>
-          Nascida em 2026, a RTX Shop surgiu da frustração de um grupo de engenheiros e pro-players com o mercado tradicional de hardware. Queríamos criar um ecossistema onde entusiastas pudessem encontrar equipamentos de nível *Enterprise* e *Enthusiast* sem burocracia.
+          Nascida em 2026, a {storeSettings.name} surgiu da frustração de um grupo de engenheiros e pro-players com o mercado tradicional de hardware. Queríamos criar um ecossistema onde entusiastas pudessem encontrar equipamentos de nível <em>Enterprise</em> e <em>Enthusiast</em> sem burocracia.
         </p>
         <p style={{ fontSize: '1.1rem', lineHeight: '1.8' }}>
-          Hoje, somos o maior fornecedor independente de componentes High-End da América Latina, equipando desde streamers iniciantes até centros de pesquisa de Inteligência Artificial. Nossa filosofia é simples: **Nenhum frame deixado para trás.**
+          Hoje, somos o maior fornecedor independente de componentes High-End da América Latina, equipando desde streamers iniciantes até centros de pesquisa de Inteligência Artificial. Nossa filosofia é simples: <strong>Nenhum frame deixado para trás.</strong>
         </p>
       </div>
 

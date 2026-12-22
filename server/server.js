@@ -9,6 +9,8 @@ import adminRoutes from './routes/admin.js';
 import cartRoutes from './routes/cart.js';
 import wishlistRoutes from './routes/wishlist.js';
 import orderRoutes from './routes/orders.js';
+import paymentRoutes from './routes/payments.js';
+import storeRoutes from './routes/store.js';
 import { getJwtSecret } from './security/authPolicy.js';
 
 // Load env vars
@@ -54,6 +56,8 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/store', storeRoutes);
 
 // Basic health check endpoint
 app.get('/api/health', (req, res) => {

@@ -77,3 +77,23 @@ model OrderItem {
   quantity  Int
   price     Float
 }
+
+model StoreSettings {
+  id                    String   @id @default("default")
+  name                  String   @default("RTX Shop")
+  tagline               String   @default("Hardware, Periféricos & PCs Gamer de Alta Performance")
+  logoUrl               String   @default("")
+  primaryColor          String   @default("#00f0ff")
+  accentColor           String   @default("#7c3aed")
+  defaultTheme          String   @default("dark")
+  announcementText      String   @default("")
+  heroTitle             String   @default("Monte seu Setup dos Sonhos")
+  heroSubtitle          String   @default("As melhores GPUs, processadores e periféricos com envio rápido.")
+  freeShippingThreshold Float    @default(499.9)
+  flatShippingRate      Float    @default(29.9)
+  pixDiscountPercent    Int      @default(5)
+  contactEmail          String   @default("contato@rtxshop.com.br")
+  supportPhone          String   @default("+55 (15) 99631-8363")
+  instagramUrl          String   @default("")
+  updatedAt             DateTime @updatedAt
+}

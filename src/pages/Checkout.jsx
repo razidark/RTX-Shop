@@ -4,6 +4,7 @@ import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
+import { useStore } from '../context/StoreContext';
 import { CheckCircle, QrCode, Copy, RotateCw, ShieldCheck, CreditCard, ArrowLeft, ArrowRight } from 'lucide-react';
 
 export default function Checkout() {
@@ -12,6 +13,7 @@ export default function Checkout() {
   const { addToast } = useToast();
   const navigate = useNavigate();
   const { t, formatPrice, language } = useLanguage();
+  const { storeSettings } = useStore();
   
   // Form States
   const [fullName, setFullName] = useState(user ? user.name : '');
@@ -95,13 +97,60 @@ export default function Checkout() {
     return null;
   };
 
-  const handleStartPayment = (e) => {
+  const handleCepChange = async (value) => {
+    setCep(value);
+    const cleanCep = value.replace(/\D/g, '');
+    if (cleanCep.length === 8) {
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+        if (res.ok) {
+          const data = await res.json();
+          if (!data.erro) {
+            if (data.localidade && data.uf) {
+              setCity(`${data.localidade} - ${data.uf}`);
+            }
+            if (data.logradouro && !address) {
+              setAddress(data.bairro ? `${data.logradouro}, ${data.bairro}` : data.logradouro);
+            }
+          }
+        }
+      } catch {
+        // Ignore network errors during optional CEP lookup
+      }
+    }
+  };
+
+  const handleStartPayment = async (e) => {
     e.preventDefault();
     if (paymentMethod === 'pix') {
       setPurchaseStep('pix_pending');
-    } else {
-      simulateCardPayment();
+      return;
     }
+
+    if (user) {
+      const orderId = await saveOrderToDatabase();
+      if (orderId) {
+        try {
+          const prefRes = await fetch('/api/payments/mercadopago/preference', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId }),
+          });
+          if (prefRes.ok) {
+            const pref = await prefRes.json();
+            if (pref.initPoint) {
+              clearCart();
+              window.location.assign(pref.initPoint);
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Mercado Pago preference error, falling back to local simulation:', err);
+        }
+      }
+    }
+
+    simulateCardPayment();
   };
 
   const simulateCardPayment = () => {
@@ -341,7 +390,7 @@ export default function Checkout() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: '500' }}>{t('checkoutCep')}</label>
-              <input type="text" required value={cep} onChange={e => setCep(e.target.value)} style={{ width: '100%', padding: '0.85rem', borderRadius: 'var(--radius-md)', background: 'var(--bg-color)', border: '1px solid var(--border-color)', color: 'var(--text-main)' }} />
+              <input type="text" required value={cep} onChange={e => handleCepChange(e.target.value)} style={{ width: '100%', padding: '0.85rem', borderRadius: 'var(--radius-md)', background: 'var(--bg-color)', border: '1px solid var(--border-color)', color: 'var(--text-main)' }} />
             </div>
           </div>
 
@@ -467,6 +516,14 @@ export default function Checkout() {
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span>{language === 'pt' ? 'Subtotal' : 'Subtotal'}</span>
               <span>{formatPrice(cartTotal)}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>{language === 'pt' ? 'Frete Estimado' : 'Estimated Shipping'}</span>
+              <span style={{ color: cartTotal >= Number(storeSettings.freeShippingThreshold || 0) ? 'var(--primary-color)' : 'inherit' }}>
+                {cartTotal >= Number(storeSettings.freeShippingThreshold || 0)
+                  ? (language === 'pt' ? 'GRÁTIS' : 'FREE')
+                  : formatPrice(Number(storeSettings.flatShippingRate || 0))}
+              </span>
             </div>
             {couponDiscountAmount > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--primary-color)' }}>

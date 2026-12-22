@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
+import { useStore } from '../context/StoreContext';
 import GamerAvatar from '../components/GamerAvatar';
 import { AVATAR_PRESETS } from '../constants/avatars';
 import { User, Shield, Key, Mail, Edit3, Camera, Save, Lock, ShoppingBag, Calendar, MapPin, Trash2, ShoppingCart, Heart, AlertTriangle } from 'lucide-react';
@@ -14,6 +15,8 @@ export default function Profile() {
   const { addToast } = useToast();
   const { wishlistItems, removeFromWishlist } = useWishlist();
   const { addToCart } = useCart();
+  const { storeSettings } = useStore();
+  const storeName = storeSettings.name || 'RTX Shop';
  
   const [name, setName] = useState(() => user?.name || '');
   const [avatar, setAvatar] = useState(() => user?.avatar || '');
@@ -50,6 +53,37 @@ export default function Profile() {
   };
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paymentStatus = params.get('payment');
+    const orderId = params.get('orderId');
+    if (paymentStatus) {
+      if (paymentStatus === 'success' || paymentStatus === 'sandbox_approved') {
+        addToast(
+          language === 'pt'
+            ? `Pagamento aprovado para o pedido #${orderId || ''}!`
+            : `Payment approved for order #${orderId || ''}!`,
+          'success'
+        );
+      } else if (paymentStatus === 'pending') {
+        addToast(
+          language === 'pt'
+            ? `Pagamento pendente para o pedido #${orderId || ''}.`
+            : `Payment pending for order #${orderId || ''}.`,
+          'info'
+        );
+      } else if (paymentStatus === 'failure') {
+        addToast(
+          language === 'pt'
+            ? `Pagamento não concluído para o pedido #${orderId || ''}.`
+            : `Payment failed for order #${orderId || ''}.`,
+          'error'
+        );
+      }
+      window.history.replaceState({}, '', '/perfil');
+    }
+  }, [addToast, language]);
+
+  useEffect(() => {
     const fetchOrders = async () => {
       if (!user) return;
       try {
@@ -73,8 +107,11 @@ export default function Profile() {
       year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
     });
     
+    const invoiceHeader = `${storeName.toUpperCase()} TERMINAL INVOICE`;
+    const fileSlug = storeName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'store';
+
     let text = `==================================================
-              RTX SHOP TERMINAL INVOICE
+              ${invoiceHeader}
 ==================================================
 SECURE PROTOCOL CLEARANCE: LEVEL_01_CUSTOMER
 TRANSACTION ID: #${order.id}
@@ -109,7 +146,7 @@ SYSTEM LOG ENTRY:
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `rtx-invoice-${order.id.slice(0, 8)}.txt`;
+    link.download = `${fileSlug}-invoice-${order.id.slice(0, 8)}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -217,7 +254,7 @@ SYSTEM LOG ENTRY:
               <span>{user.email}</span>
             </div>
             <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-              {t('profileRoleLabel')}: <span style={{ color: 'var(--text-main)', fontWeight: '500' }}>{user.role === 'ADMIN' ? 'Administrador do Sistema' : 'Cliente RTX Shop'}</span>
+              {t('profileRoleLabel')}: <span style={{ color: 'var(--text-main)', fontWeight: '500' }}>{user.role === 'ADMIN' ? 'Administrador do Sistema' : `Cliente ${storeName}`}</span>
             </p>
           </div>
         </div>

@@ -2,9 +2,11 @@ import { Link } from 'react-router-dom';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { FaFacebook, FaTwitter, FaInstagram, FaYoutube } from 'react-icons/fa';
 import { useLanguage } from '../context/LanguageContext';
+import { useStore } from '../context/StoreContext';
 
 export default function Footer() {
   const { t } = useLanguage();
+  const { storeSettings } = useStore();
 
   return (
     <footer className="footer">
@@ -12,7 +14,7 @@ export default function Footer() {
         <div className="footer-content">
           <div className="footer-brand">
             <Link to="/" className="logo">
-              <span className="logo-highlight">RTX</span> Shop
+              <span className="logo-highlight">{storeSettings.name}</span>
             </Link>
             <p style={{ marginTop: '1.5rem', marginBottom: '2rem', lineHeight: '1.6' }}>
               {t('footerDesc')}
@@ -45,10 +47,10 @@ export default function Footer() {
             <div className="link-group">
               <h4 style={{ color: 'var(--text-main)', marginBottom: '1.5rem' }}>{t('footerContact')}</h4>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-                <Mail size={18} color="var(--primary-color)" /> suporte@rtxshop.com.br
+                <Mail size={18} color="var(--primary-color)" /> {storeSettings.contactEmail}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-                <Phone size={18} color="var(--primary-color)" /> (11) 4002-8922
+                <Phone size={18} color="var(--primary-color)" /> {storeSettings.supportPhone}
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', color: 'var(--text-muted)' }}>
                 <MapPin size={18} color="var(--primary-color)" style={{ flexShrink: 0, marginTop: '4px' }} /> Av. Paulista, 1578 - Bela Vista<br/>São Paulo, SP
@@ -58,7 +60,7 @@ export default function Footer() {
         </div>
         
         <div className="footer-bottom" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem', borderTop: '1px solid var(--border-color)', paddingTop: '2rem', marginTop: '2rem' }}>
-          <p style={{ margin: 0 }}>&copy; {new Date().getFullYear()} RTX Shop. {t('footerRights')}</p>
+          <p style={{ margin: 0 }}>&copy; {new Date().getFullYear()} {storeSettings.name}. {t('footerRights')}</p>
           
           {/* Payment Badges */}
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
